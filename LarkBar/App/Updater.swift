@@ -5,6 +5,9 @@ import Sparkle
 /// Sparkle auto-update. The feed (SUFeedURL in Info.plist) is appcast.xml on the latest GitHub
 /// release of this repo. Every update zip is EdDSA-signed (SUPublicEDKey), so Sparkle refuses
 /// anything not signed with our key. Checks run once a day, plus "Check for Updates…" in the menu.
+///
+/// This fork ships without the feed and key, as upstream's updates would replace it with the
+/// official app. "Check for Updates…" opens the fork's releases page instead.
 @MainActor
 @Observable
 final class Updater: NSObject, SPUUpdaterDelegate, SPUStandardUserDriverDelegate {
@@ -24,8 +27,12 @@ final class Updater: NSObject, SPUUpdaterDelegate, SPUStandardUserDriverDelegate
     }
 
     func checkForUpdates() {
+        guard let controller else {
+            NSWorkspace.shared.open(AppLinks.releases)
+            return
+        }
         NSApp.activate(ignoringOtherApps: true)
-        controller?.checkForUpdates(nil)
+        controller.checkForUpdates(nil)
     }
 
     // MARK: SPUUpdaterDelegate

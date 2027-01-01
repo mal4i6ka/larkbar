@@ -1,5 +1,9 @@
 # LarkBar
 
+> An unofficial fork of [rajatkapoor/larkbar](https://github.com/rajatkapoor/larkbar) with a minimal
+> menu, voice levels in the menu bar, low battery alerts, trackpad feedback and a clearer icon when
+> no mics are on.
+
 A small macOS menu bar app for **Hollyland Lark** wireless mics. Plug the Lark USB receiver into your
 Mac and LarkBar shows each mic's battery and voice level, and lets you change the receiver's
 settings without your phone or the LarkSound app.
@@ -50,18 +54,16 @@ If you own one, [open an issue](https://github.com/rajatkapoor/larkbar/issues/ne
 
 ## Install
 
-1. Download `LarkBar-<version>.dmg` from the [latest release](https://github.com/rajatkapoor/larkbar/releases/latest).
+1. Download `LarkBar-<version>.dmg` from the [latest release of this fork](https://github.com/mal4i6ka/larkbar/releases/latest).
 2. Open it and drag **LarkBar** into **Applications**.
 3. Open LarkBar from Applications. A mic icon appears in the menu bar.
 
 Requires macOS 14 Sonoma or later, on Apple silicon or Intel.
 
-LarkBar checks for updates once a day and asks before installing one. You can also choose
-**Check for Updates…** in the gear menu. (Versions before 0.0.3 can't update themselves: download 0.0.3
-once by hand.)
+It replaces the official LarkBar if you have it, and keeps its settings. This fork doesn't update
+itself: **Check for Updates…** in the gear menu opens its releases page.
 
-**If macOS says it can't verify LarkBar**, the build you downloaded isn't notarized by Apple yet
-(the release notes say so). Open **System Settings → Privacy & Security**, scroll down, and click
+**macOS will say it can't verify LarkBar**, because this fork's builds aren't notarized by Apple. Open **System Settings → Privacy & Security**, scroll down, and click
 **Open Anyway** next to the LarkBar message. Or run:
 
 ```sh
@@ -73,7 +75,7 @@ xattr -dr com.apple.quarantine /Applications/LarkBar.app
 You need Xcode 16 or later. No Apple Developer account is required.
 
 ```sh
-git clone https://github.com/rajatkapoor/larkbar.git
+git clone https://github.com/mal4i6ka/larkbar.git
 cd larkbar
 open LarkBar.xcodeproj   # then press ⌘R
 ```

@@ -2,7 +2,8 @@ import ServiceManagement
 import SwiftUI
 
 enum AppLinks {
-    static let repository = URL(string: "https://github.com/rajatkapoor/larkbar")!
+    static let repository = URL(string: "https://github.com/mal4i6ka/larkbar")!
+    static let releases = URL(string: "https://github.com/mal4i6ka/larkbar/releases/latest")!
     static let newIssue = URL(string: "https://github.com/rajatkapoor/larkbar/issues/new")!
 
     static var version: String {

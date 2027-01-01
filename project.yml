@@ -10,7 +10,7 @@ packages:
     exactVersion: "2.10.1"
 settings:
   base:
-    MARKETING_VERSION: "0.0.4"
+    MARKETING_VERSION: "0.0.4-fork.1"
     CURRENT_PROJECT_VERSION: "4"
     SWIFT_VERSION: "6.0"
     MACOSX_DEPLOYMENT_TARGET: "14.0"
