@@ -13,22 +13,39 @@ final class InputLevelMeter {
         case notAsked, granted, denied
     }
 
+    /// Lit segments in the menu bar's small meter when it's full.
+    nonisolated static let segmentCount = 8
+
     /// 0…1 per audio channel. Empty while not running.
-    private(set) var levels: [Float] = []
+    private(set) var levels: [Float] = [] {
+        didSet {
+            let lit = levels.map { Int(($0 * Float(Self.segmentCount)).rounded()) }
+            if lit != segments { segments = lit }
+        }
+    }
+    /// `levels` as lit segments per audio channel. It only changes when the menu bar's meter would
+    /// look different, so the menu bar isn't redrawn for nothing.
+    private(set) var segments: [Int] = []
     /// Set when the receiver's audio input couldn't be found or opened.
     private(set) var problem: String?
+    private(set) var access = InputLevelMeter.currentAccess
 
     private var capture: Capture?
+    private var isStarting = false
+    /// How many views are measuring: the window, the menu bar, or both.
+    private var users = 0
 
     #if DEBUG
     /// Debug snapshots only: fixed levels and access, instead of real audio.
-    var debugLevels: [Float]? { didSet { levels = debugLevels ?? [] } }
+    var debugLevels: [Float]? {
+        didSet {
+            levels = debugLevels ?? []
+            access = .granted
+        }
+    }
     #endif
 
-    var access: Access {
-        #if DEBUG
-        if debugLevels != nil { return .granted }
-        #endif
+    private static var currentAccess: Access {
         switch AVCaptureDevice.authorizationStatus(for: .audio) {
         case .authorized: return .granted
         case .notDetermined: return .notAsked
@@ -36,24 +53,52 @@ final class InputLevelMeter {
         }
     }
 
-    /// Asks for microphone access. Returns whether it was granted.
-    func requestAccess() async -> Bool {
-        await AVCaptureDevice.requestAccess(for: .audio)
-    }
-
-    /// Starts measuring the audio input that belongs to the receiver with this USB ID ("3547:0407").
-    func start(usbID: String) async {
+    /// Picks up a change made in System Settings.
+    func refreshAccess() {
         #if DEBUG
         if debugLevels != nil { return }
         #endif
-        guard capture == nil, access == .granted else { return }
+        access = Self.currentAccess
+    }
+
+    /// Measures the audio input that belongs to the receiver with this USB ID ("3547:0407") until
+    /// the task is cancelled, asking for microphone access first if needed. The input is shared, and
+    /// closes when the last one measuring stops.
+    func measure(usbID: String, every interval: Duration) async {
+        #if DEBUG
+        if debugLevels != nil { return }
+        #endif
+        users += 1
+        defer {
+            users -= 1
+            if users == 0 { stop() }
+        }
+        if access == .notAsked {
+            _ = await AVCaptureDevice.requestAccess(for: .audio)
+            refreshAccess()
+        }
+        while !Task.isCancelled, access == .granted {
+            // Sleep and replugging end a capture, so a dead one is replaced.
+            if let capture, !capture.isAlive { stop() }
+            if capture == nil { await start(usbID: usbID) }
+            if let capture { levels = capture.channelPowers().map(Self.normalized) }
+            try? await Task.sleep(for: capture == nil ? .seconds(2) : interval)
+        }
+    }
+
+    private func start(usbID: String) async {
+        guard !isStarting else { return }
         guard let device = Self.audioDevice(usbID: usbID) else {
             problem = "The receiver's audio input isn't available"
             return
         }
+        isStarting = true
+        defer { isStarting = false }
         let capture = Capture(device: device)
         do {
             try await capture.start()
+            // Everyone may have stopped measuring while the input was opening.
+            guard users > 0 else { return capture.stop() }
             self.capture = capture
             problem = nil
         } catch {
@@ -61,19 +106,11 @@ final class InputLevelMeter {
         }
     }
 
-    /// Reads the latest levels. Call repeatedly while running.
-    func poll() {
-        #if DEBUG
-        if debugLevels != nil { return }
-        #endif
-        guard let capture else { return }
-        levels = capture.channelPowers().map(Self.normalized)
-    }
-
-    func stop() {
+    private func stop() {
         capture?.stop()
         capture = nil
         levels = []
+        problem = nil
     }
 
     /// The receiver's audio device. macOS reports USB audio model IDs as "<name>:<vid>:<pid>".
@@ -125,6 +162,9 @@ private final class Capture: NSObject, AVCaptureAudioDataOutputSampleBufferDeleg
     func stop() {
         queue.async { self.session.stopRunning() }
     }
+
+    /// False once the receiver is unplugged or the session has stopped by itself.
+    var isAlive: Bool { device.isConnected && session.isRunning }
 
     /// Average power per channel, in dBFS.
     func channelPowers() -> [Float] {

@@ -23,13 +23,17 @@ final class ReceiverStore {
     private(set) var changeError: String?
     /// Changes still in flight. Polling pauses so it can't overwrite them with stale values.
     private(set) var pendingChanges = 0
-    /// Voice levels from the receiver's audio input, shown while the menu is open.
+    /// Voice levels from the receiver's audio input, for the window and the menu bar.
     let meter = InputLevelMeter()
     let lowBatteryAlerts = LowBatteryAlerts()
 
     /// Polls quickly while the menu is open so mics powering on or off show up promptly.
     var isMenuOpen = false {
-        didSet { if isMenuOpen { Task { await refresh() } } }
+        didSet {
+            guard isMenuOpen else { return }
+            meter.refreshAccess()
+            Task { await refresh() }
+        }
     }
 
     private static let logger = Logger(subsystem: "com.ubiqapps.larkbar", category: "Receiver")

@@ -88,7 +88,7 @@ private struct SettingsMenu: View {
     var body: some View {
         Menu {
             if let status = store.status {
-                Toggle("Voice Levels", isOn: voiceLevels)
+                Toggle("Voice Levels", isOn: $showVoiceLevels)
                 if let identify = status.identify {
                     Toggle("Identify Mics", isOn: store.binding(identify) { .identify(on: $0) })
                         .disabled(status.connectedTransmitters.isEmpty)
@@ -166,17 +166,5 @@ private struct SettingsMenu: View {
             Divider()
             Text("Firmware \(firmware)")
         }
-    }
-
-    /// Turning levels on is what asks for microphone access. If it's refused, the window says how
-    /// to allow it.
-    private var voiceLevels: Binding<Bool> {
-        Binding(get: { showVoiceLevels }, set: { show in
-            guard show else { return showVoiceLevels = false }
-            Task {
-                if store.meter.access == .notAsked { _ = await store.meter.requestAccess() }
-                showVoiceLevels = true
-            }
-        })
     }
 }

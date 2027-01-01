@@ -44,6 +44,7 @@ private struct MicList: View {
     let status: ReceiverStatus
 
     @AppStorage(InputLevelMeter.storageKey) private var showVoiceLevels = false
+    @AppStorage(MenuBarStyle.storageKey) private var menuBarStyle = MenuBarStyle.battery
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -71,19 +72,13 @@ private struct MicList: View {
                         .help("In Mono the receiver mixes the mics together. Switch to Stereo for a level per mic.")
                 }
             }
-            if showVoiceLevels, store.meter.access == .denied {
+            if showVoiceLevels || menuBarStyle == .levels, store.meter.access == .denied {
                 MicrophoneAccessNotice()
             }
         }
         .task(id: measuredDevice) {
             guard let usbID = measuredDevice else { return }
-            let meter = store.meter
-            await meter.start(usbID: usbID)
-            while !Task.isCancelled {
-                meter.poll()
-                try? await Task.sleep(for: .milliseconds(50))
-            }
-            meter.stop()
+            await store.meter.measure(usbID: usbID, every: .milliseconds(50))
         }
     }
 
@@ -94,11 +89,11 @@ private struct MicList: View {
 
     /// The receiver whose audio should be measured, or nil while levels are off.
     private var measuredDevice: String? {
-        guard showVoiceLevels, store.meter.access == .granted, !status.connectedTransmitters.isEmpty else { return nil }
+        guard showVoiceLevels, store.meter.access != .denied, !status.connectedTransmitters.isEmpty else { return nil }
         return store.device?.usbID
     }
 
-    private var isMeasuring: Bool { measuredDevice != nil && store.meter.problem == nil }
+    private var isMeasuring: Bool { measuredDevice != nil && store.meter.access == .granted && store.meter.problem == nil }
 
     /// Stereo puts Mic 1 on the left channel and Mic 2 on the right, so each mic has its own level.
     private var hasPerMicChannels: Bool { status.channelMode == .stereo }
