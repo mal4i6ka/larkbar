@@ -18,7 +18,8 @@ settings without your phone or the LarkSound app.
 - Trackpad feedback as you change a setting.
 - Only shows the controls your receiver supports.
 - Menu bar only: no Dock icon, no windows. Choose what the menu bar shows: just the icon, each
-  mic's battery percentage, or a small battery bar per mic. Optional Open at Login.
+  mic's battery percentage, a small battery bar per mic, or live voice levels. Optional Open at
+  Login.
 
 LarkBar talks to the receiver's control interface, so the mics keep working as an audio input
 while it runs. It makes no network requests.
@@ -28,6 +29,10 @@ while it runs. It makes no network requests.
 Voice levels are off until you choose **Voice Levels** in the gear menu. macOS then asks for microphone
 permission, because the levels are measured from the receiver's audio input. LarkBar only
 measures loudness, only while its menu is open, and never records or sends audio anywhere.
+
+To keep an eye on the levels with the menu closed, choose **Menu Bar Shows → Voice Levels** in the
+gear menu. LarkBar then measures for as long as a mic is on, and macOS shows its orange microphone
+dot.
 
 In **Stereo**, each mic is on its own channel, so every mic gets its own level bar. In **Mono**, the
 receiver mixes the mics into one signal before it reaches the Mac, so with more than one mic on you

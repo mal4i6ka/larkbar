@@ -8,6 +8,8 @@ enum MenuBarStyle: String, CaseIterable, Identifiable {
     case battery
     /// The icon and one small battery bar per mic, stacked.
     case bars
+    /// The icon and a live level meter: one per mic in Stereo, one for all mics in Mono.
+    case levels
 
     var id: String { rawValue }
     static let storageKey = "menuBarStyle"
@@ -17,6 +19,7 @@ enum MenuBarStyle: String, CaseIterable, Identifiable {
         case .icon: return "Icon Only"
         case .battery: return "Battery Percentage"
         case .bars: return "Battery Bars"
+        case .levels: return "Voice Levels"
         }
     }
 }
@@ -27,8 +30,29 @@ struct MenuBarLabel: View {
     let style: MenuBarStyle
 
     var body: some View {
-        MenuBarIcon(style: style, symbol: symbol, batteries: store.status?.connectedTransmitters.map(\.battery) ?? [])
+        MenuBarIcon(style: style, symbol: symbol, batteries: store.status?.connectedTransmitters.map(\.battery) ?? [],
+                    levels: style == .levels ? levels : [])
             .accessibilityLabel(accessibilityText)
+            .task(id: measuredDevice) {
+                guard let usbID = measuredDevice else { return }
+                await store.meter.measure(usbID: usbID, every: .milliseconds(100))
+            }
+    }
+
+    /// The receiver whose audio the menu bar shows, or nil in the other styles and while mics are off.
+    private var measuredDevice: String? {
+        guard style == .levels, store.meter.access != .denied,
+              store.status?.connectedTransmitters.isEmpty == false else { return nil }
+        return store.device?.usbID
+    }
+
+    /// Lit segments for each meter to draw. Empty while there's nothing to measure.
+    private var levels: [Int] {
+        let segments = store.meter.segments
+        guard let status = store.status, !segments.isEmpty else { return [] }
+        guard status.channelMode == .stereo else { return [segments.max() ?? 0] }
+        // Stereo puts Mic 1 on the left channel and Mic 2 on the right.
+        return status.connectedTransmitters.map { $0.index <= segments.count ? segments[$0.index - 1] : 0 }
     }
 
     private var symbol: String {
@@ -48,15 +72,17 @@ struct MenuBarLabel: View {
     }
 }
 
-/// The icon itself, also used for the previews in the menu bar style chooser.
+/// The icon itself.
 ///
-/// A menu bar label only displays one image and one text, so the bars style draws the mic and the
-/// bars together into a single image.
+/// A menu bar label only displays one image and one text, so the bars and levels styles draw the mic
+/// and the bars together into a single image.
 struct MenuBarIcon: View {
     let style: MenuBarStyle
     let symbol: String
     /// Battery percentage of each mic that's on.
     let batteries: [Int]
+    /// Lit segments of each level meter.
+    let levels: [Int]
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -64,6 +90,8 @@ struct MenuBarIcon: View {
         switch style {
         case .bars where !batteries.isEmpty:
             Image(nsImage: MenuBarBarsImage.make(symbol: symbol, batteries: batteries, dark: colorScheme == .dark))
+        case .levels where !levels.isEmpty:
+            Image(nsImage: MenuBarBarsImage.make(symbol: symbol, levels: levels, dark: colorScheme == .dark))
         case .battery where !batteries.isEmpty:
             HStack(spacing: 3) {
                 Image(systemName: symbol)
@@ -76,14 +104,42 @@ struct MenuBarIcon: View {
     }
 }
 
-/// Draws the mic symbol with one battery bar per mic beside it.
+/// Draws the mic symbol with one small bar per mic beside it.
 enum MenuBarBarsImage {
+    private static let barWidth: CGFloat = 23
+
     static func make(symbol: String, batteries: [Int], dark: Bool) -> NSImage {
+        draw(symbol: symbol, values: batteries, dark: dark) { battery, bar, track in
+            let radius = bar.height / 2
+            track.setFill()
+            NSBezierPath(roundedRect: bar, xRadius: radius, yRadius: radius).fill()
+            color(for: battery).setFill()
+            var filled = bar
+            filled.size.width = max(bar.height, bar.width * CGFloat(min(battery, 100)) / 100)
+            NSBezierPath(roundedRect: filled, xRadius: radius, yRadius: radius).fill()
+        }
+    }
+
+    /// Segmented, like the meter in the window, so levels don't pass for batteries.
+    static func make(symbol: String, levels: [Int], dark: Bool) -> NSImage {
+        let count = InputLevelMeter.segmentCount
+        return draw(symbol: symbol, values: levels, dark: dark) { lit, bar, track in
+            let gap: CGFloat = 1
+            let width = (bar.width - gap * CGFloat(count - 1)) / CGFloat(count)
+            for index in 0..<count {
+                let color: NSColor = index == count - 1 ? .systemRed : index == count - 2 ? .systemYellow : .systemGreen
+                (index < lit ? color : track).setFill()
+                NSRect(x: bar.minX + CGFloat(index) * (width + gap), y: bar.minY, width: width, height: bar.height).fill()
+            }
+        }
+    }
+
+    private static func draw(symbol: String, values: [Int], dark: Bool,
+                             bar drawBar: @escaping (_ value: Int, _ bar: NSRect, _ track: NSColor) -> Void) -> NSImage {
         let height: CGFloat = 18
         let glyphSize = NSSize(width: 16, height: height)
-        let barWidth: CGFloat = 22
-        let barHeight: CGFloat = batteries.count > 2 ? 2.5 : 4
-        let gap: CGFloat = batteries.count > 2 ? 1.5 : 2.5
+        let barHeight: CGFloat = values.count > 2 ? 2.5 : 4
+        let gap: CGFloat = values.count > 2 ? 1.5 : 2.5
         let foreground = dark ? NSColor.white : NSColor.black.withAlphaComponent(0.85)
         let config = NSImage.SymbolConfiguration(pointSize: 13, weight: .regular)
         let glyph = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?.withSymbolConfiguration(config)
@@ -97,18 +153,11 @@ enum MenuBarBarsImage {
                 foreground.set()
                 rect.fill(using: .sourceAtop)
             }
-            let stack = CGFloat(batteries.count) * barHeight + CGFloat(batteries.count - 1) * gap
+            let stack = CGFloat(values.count) * barHeight + CGFloat(values.count - 1) * gap
             var y = (height + stack) / 2 - barHeight
-            for battery in batteries {
-                let x = glyphSize.width + 3
-                let radius = barHeight / 2
-                foreground.withAlphaComponent(0.3).setFill()
-                NSBezierPath(roundedRect: NSRect(x: x, y: y, width: barWidth, height: barHeight),
-                             xRadius: radius, yRadius: radius).fill()
-                color(for: battery).setFill()
-                let filled = max(barHeight, barWidth * CGFloat(min(battery, 100)) / 100)
-                NSBezierPath(roundedRect: NSRect(x: x, y: y, width: filled, height: barHeight),
-                             xRadius: radius, yRadius: radius).fill()
+            for value in values {
+                drawBar(value, NSRect(x: glyphSize.width + 3, y: y, width: barWidth, height: barHeight),
+                        foreground.withAlphaComponent(0.3))
                 y -= barHeight + gap
             }
             return true
