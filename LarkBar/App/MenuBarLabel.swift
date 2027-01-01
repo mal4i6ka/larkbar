@@ -31,7 +31,7 @@ struct MenuBarLabel: View {
 
     var body: some View {
         MenuBarIcon(style: style, symbol: symbol, batteries: store.status?.connectedTransmitters.map(\.battery) ?? [],
-                    levels: style == .levels ? levels : [])
+                    levels: style == .levels ? levels : [], isDimmed: store.state == .noDevice)
             .accessibilityLabel(accessibilityText)
             .task(id: measuredDevice) {
                 guard let usbID = measuredDevice else { return }
@@ -83,6 +83,8 @@ struct MenuBarIcon: View {
     let batteries: [Int]
     /// Lit segments of each level meter.
     let levels: [Int]
+    /// Faded, like a disabled menu bar item, while no receiver is plugged in.
+    var isDimmed = false
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -98,9 +100,29 @@ struct MenuBarIcon: View {
                 Text(batteries.map { "\($0)%" }.joined(separator: " "))
                     .monospacedDigit()
             }
+        case _ where isDimmed:
+            Image(nsImage: DimmedSymbolImage.make(symbol))
         default:
             Image(systemName: symbol)
         }
+    }
+}
+
+/// A symbol drawn partly see-through. A menu bar label ignores `opacity`, so the image has to carry it.
+enum DimmedSymbolImage {
+    static func make(_ symbol: String) -> NSImage {
+        // The size and weight macOS gives a plain symbol in the menu bar, so the icon doesn't jump.
+        let config = NSImage.SymbolConfiguration(pointSize: 13, weight: .medium)
+        guard let glyph = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
+            .withSymbolConfiguration(config) else { return NSImage() }
+        let image = NSImage(size: glyph.size, flipped: false) { rect in
+            glyph.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 0.6)
+            return true
+        }
+        // Template images take the menu bar's own color, light or dark, and keep their transparency.
+        image.isTemplate = true
+        image.alignmentRect = glyph.alignmentRect
+        return image
     }
 }
 
