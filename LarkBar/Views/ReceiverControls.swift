@@ -87,9 +87,9 @@ private struct MicList: View {
         status.transmitters.filter { $0.isConnected || $0.index <= 2 }
     }
 
-    /// The receiver whose audio should be measured, or nil while levels are off.
+    /// The receiver whose audio should be measured, or nil while levels are off or the window is hidden.
     private var measuredDevice: String? {
-        guard showVoiceLevels, store.meter.access != .denied, !status.connectedTransmitters.isEmpty else { return nil }
+        guard store.isMenuOpen, showVoiceLevels, store.meter.access != .denied, !status.connectedTransmitters.isEmpty else { return nil }
         return store.device?.usbID
     }
 
