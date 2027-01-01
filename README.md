@@ -63,12 +63,7 @@ Requires macOS 14 Sonoma or later, on Apple silicon or Intel.
 It replaces the official LarkBar if you have it, and keeps its settings. This fork doesn't update
 itself: **Check for Updates…** in the gear menu opens its releases page.
 
-**macOS will say it can't verify LarkBar**, because this fork's builds aren't notarized by Apple. Open **System Settings → Privacy & Security**, scroll down, and click
-**Open Anyway** next to the LarkBar message. Or run:
-
-```sh
-xattr -dr com.apple.quarantine /Applications/LarkBar.app
-```
+Builds are signed with a Developer ID and notarized by Apple, so LarkBar opens without warnings.
 
 ## Build it yourself
 
