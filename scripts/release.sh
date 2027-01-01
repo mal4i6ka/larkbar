@@ -156,9 +156,9 @@ fi
 # --- Sparkle appcast --------------------------------------------------------------------------
 # Installed copies check releases/latest/download/appcast.xml daily. The zip is signed with the
 # EdDSA key in the login keychain (Sparkle account "larkbar"; backup in the Passwords app).
-# Unsigned builds skip this: only the maintainer has the key.
+# Unsigned builds skip this: only the maintainer has the key. So does this fork, which has no feed.
 FILES=("$DMG" "$ZIP" "$OUT/SHA256SUMS.txt")
-if [ "$SIGN" = 1 ]; then
+if [ "$SIGN" = 1 ] && /usr/libexec/PlistBuddy -c 'Print :SUPublicEDKey' LarkBar/Resources/Info.plist >/dev/null 2>&1; then
 step "Signing the update for Sparkle"
 SPARKLE_BIN="$ROOT/build/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin"
 SIG_ATTRS="$("$SPARKLE_BIN/sign_update" --account larkbar "$ZIP")"
