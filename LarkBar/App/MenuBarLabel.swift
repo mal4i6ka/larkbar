@@ -106,7 +106,8 @@ struct MenuBarIcon: View {
 
 /// Draws the mic symbol with one small bar per mic beside it.
 enum MenuBarBarsImage {
-    private static let barWidth: CGFloat = 23
+    /// Fits seven 2-point segments with 1-point gaps.
+    private static let barWidth: CGFloat = 20
 
     static func make(symbol: String, batteries: [Int], dark: Bool) -> NSImage {
         draw(symbol: symbol, values: batteries, dark: dark) { battery, bar, track in
@@ -137,17 +138,18 @@ enum MenuBarBarsImage {
     private static func draw(symbol: String, values: [Int], dark: Bool,
                              bar drawBar: @escaping (_ value: Int, _ bar: NSRect, _ track: NSColor) -> Void) -> NSImage {
         let height: CGFloat = 18
-        let glyphSize = NSSize(width: 16, height: height)
         let barHeight: CGFloat = values.count > 2 ? 2.5 : 4
         let gap: CGFloat = values.count > 2 ? 1.5 : 2.5
         let foreground = dark ? NSColor.white : NSColor.black.withAlphaComponent(0.85)
         let config = NSImage.SymbolConfiguration(pointSize: 13, weight: .regular)
         let glyph = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?.withSymbolConfiguration(config)
+        // Kept as narrow as it reads well: macOS hides an item that touches the notch by one point.
+        let barX = ceil(glyph?.size.width ?? 0) + 2
 
-        let size = NSSize(width: glyphSize.width + 3 + barWidth, height: height)
+        let size = NSSize(width: barX + barWidth, height: height)
         let image = NSImage(size: size, flipped: false) { _ in
             if let glyph {
-                let rect = NSRect(x: (glyphSize.width - glyph.size.width) / 2, y: (height - glyph.size.height) / 2,
+                let rect = NSRect(x: 0, y: (height - glyph.size.height) / 2,
                                   width: glyph.size.width, height: glyph.size.height)
                 glyph.draw(in: rect)
                 foreground.set()
@@ -156,7 +158,7 @@ enum MenuBarBarsImage {
             let stack = CGFloat(values.count) * barHeight + CGFloat(values.count - 1) * gap
             var y = (height + stack) / 2 - barHeight
             for value in values {
-                drawBar(value, NSRect(x: glyphSize.width + 3, y: y, width: barWidth, height: barHeight),
+                drawBar(value, NSRect(x: barX, y: y, width: barWidth, height: barHeight),
                         foreground.withAlphaComponent(0.3))
                 y -= barHeight + gap
             }

@@ -14,7 +14,7 @@ final class InputLevelMeter {
     }
 
     /// Lit segments in the menu bar's small meter when it's full.
-    nonisolated static let segmentCount = 8
+    nonisolated static let segmentCount = 7
 
     /// 0…1 per audio channel. Empty while not running.
     private(set) var levels: [Float] = [] {
