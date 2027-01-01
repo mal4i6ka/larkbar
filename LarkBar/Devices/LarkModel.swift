@@ -25,6 +25,8 @@ struct LarkModel: Hashable, Identifiable, Sendable {
     let maxMics: Int
     let noiseLevels: [NoiseLevel]
     let supportsMute: Bool
+    /// The receiver refuses sound settings while every mic is off.
+    let soundNeedsMic: Bool
     /// Tested against real hardware. Unverified models are shown as experimental.
     let isVerified: Bool
 
@@ -43,6 +45,7 @@ struct LarkModel: Hashable, Identifiable, Sendable {
             NoiseLevel(wireValue: 2, name: "Strong"),
         ],
         supportsMute: true,
+        soundNeedsMic: true,
         isVerified: true
     )
 
@@ -57,6 +60,7 @@ struct LarkModel: Hashable, Identifiable, Sendable {
             NoiseLevel(wireValue: 2, name: "Strong"),
         ],
         supportsMute: false,
+        soundNeedsMic: false,
         isVerified: false
     )
 

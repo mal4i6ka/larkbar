@@ -5,76 +5,34 @@ struct MenuContentView: View {
     let store: ReceiverStore
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 16) {
             Group {
                 switch store.state {
                 case .noDevice:
                     NoDeviceView()
                 case let .unsupported(device):
                     UnsupportedDeviceView(device: device)
-                case let .connecting(device):
-                    DeviceHeader(device: device, firmware: nil)
+                case .connecting:
                     ProgressView()
                         .controlSize(.small)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
-                case let .failed(device, message):
-                    DeviceHeader(device: device, firmware: store.firmwareVersion)
+                case let .failed(_, message):
                     Label(message, systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(.secondary)
                     Text("Try unplugging the receiver and plugging it back in.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 case let .connected(device, status):
-                    DeviceHeader(device: device, firmware: store.firmwareVersion)
                     ReceiverControls(store: store, model: device.model ?? .larkA1, status: status)
                 }
             }
-            .padding(14)
 
-            Divider()
-            FooterMenu(micsOn: store.status?.connectedTransmitters ?? [], lowBatteryAlerts: store.lowBatteryAlerts)
-                .padding(5)
+            Footer(store: store)
         }
-        .frame(width: 340)
+        .padding(14)
+        .frame(width: 280)
         .onAppear { store.isMenuOpen = true }
         .onDisappear { store.isMenuOpen = false }
-    }
-}
-
-// MARK: Header
-
-private struct DeviceHeader: View {
-    let device: HollylandDevice
-    let firmware: String?
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(device.displayName)
-                    .font(.headline)
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            if device.model?.isVerified == false {
-                Text("Experimental")
-                    .font(.caption2.weight(.medium))
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(.orange.opacity(0.2), in: Capsule())
-                    .foregroundStyle(.orange)
-                    .help("LarkBar hasn't been tested with this receiver yet. Please report what works.")
-            }
-        }
-        .padding(.bottom, 4)
-    }
-
-    private var subtitle: String {
-        var parts = ["USB receiver"]
-        if let firmware { parts.append("Firmware \(firmware)") }
-        return parts.joined(separator: " · ")
     }
 }
 

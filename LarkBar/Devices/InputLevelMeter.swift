@@ -6,6 +6,9 @@ import Observation
 @MainActor
 @Observable
 final class InputLevelMeter {
+    /// Whether the user has turned voice levels on.
+    nonisolated static let storageKey = "showVoiceLevels"
+
     enum Access: Equatable {
         case notAsked, granted, denied
     }

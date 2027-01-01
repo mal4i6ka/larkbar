@@ -19,12 +19,12 @@
 		9EA5A6CC59B198A5DBEA739C /* ReceiverControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4089B4FF83D3875F3E358412 /* ReceiverControls.swift */; };
 		B794E6604724CC312858684C /* LarkModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E55E141ACB702B1847B97E /* LarkModel.swift */; };
 		C7F937227A35D3DE8807095B /* LowBatteryAlerts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F4C50E54BEB4B90BA0E43D8 /* LowBatteryAlerts.swift */; };
-		D0CA93599B24DE7D42A8C49D /* FooterMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74492FF6D9AEFE8270A580CA /* FooterMenu.swift */; };
 		D3DF9B98E91D3D6F65B0B887 /* DebugSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45548C202DC278B4D5A608B8 /* DebugSnapshot.swift */; };
 		D800568FFD50F607C106F0E1 /* LarkProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F61FE587022C695F3F021753 /* LarkProtocolTests.swift */; };
 		D880E704F0B5B2190432A341 /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA6E042D0E9E85802C0CEABA /* Updater.swift */; };
 		E41DE54B7BF188E4E5B09B59 /* HollylandHID.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CE389DB3B844FFE06C4F15B /* HollylandHID.swift */; };
 		F27FFE23C0D81F99D4AA76A5 /* ReceiverStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7A3CEF55772B2568CBC8E5 /* ReceiverStore.swift */; };
+		FAA584C817325411BD1EBE33 /* SettingsMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE11F34DEADE87E39ED2ECDA /* SettingsMenu.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -48,7 +48,6 @@
 		5303E6139D2322CC69C4CE26 /* ReceiverStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiverStatus.swift; sourceTree = "<group>"; };
 		5861C61374A21945329F6D56 /* LarkBarTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LarkBarTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		721706DC818279D1E266F28A /* MenuBarLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarLabel.swift; sourceTree = "<group>"; };
-		74492FF6D9AEFE8270A580CA /* FooterMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FooterMenu.swift; sourceTree = "<group>"; };
 		7C0B0336D5A79171CF2AAF6C /* InputLevelMeter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputLevelMeter.swift; sourceTree = "<group>"; };
 		8E58227B7A2FED2836A8022D /* LarkBar.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LarkBar.entitlements; sourceTree = "<group>"; };
 		94E3FA8D64414038BA32228A /* LarkBar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LarkBar.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -59,6 +58,7 @@
 		CCC2EA8B0147DE75573C48A9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F3E55E141ACB702B1847B97E /* LarkModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LarkModel.swift; sourceTree = "<group>"; };
 		F61FE587022C695F3F021753 /* LarkProtocolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LarkProtocolTests.swift; sourceTree = "<group>"; };
+		FE11F34DEADE87E39ED2ECDA /* SettingsMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsMenu.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -136,9 +136,9 @@
 		EFFEF3EF32087001F67A9337 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				74492FF6D9AEFE8270A580CA /* FooterMenu.swift */,
 				39E92B4A91091FFECE718563 /* MenuContentView.swift */,
 				4089B4FF83D3875F3E358412 /* ReceiverControls.swift */,
+				FE11F34DEADE87E39ED2ECDA /* SettingsMenu.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -272,7 +272,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				D3DF9B98E91D3D6F65B0B887 /* DebugSnapshot.swift in Sources */,
-				D0CA93599B24DE7D42A8C49D /* FooterMenu.swift in Sources */,
 				E41DE54B7BF188E4E5B09B59 /* HollylandHID.swift in Sources */,
 				3786218D503080DC42C3F743 /* InputLevelMeter.swift in Sources */,
 				06131DA20FB2CB38F49EDF34 /* LarkBarApp.swift in Sources */,
@@ -284,6 +283,7 @@
 				9EA5A6CC59B198A5DBEA739C /* ReceiverControls.swift in Sources */,
 				14D1F79F8B9D50CAB6BCB0BA /* ReceiverStatus.swift in Sources */,
 				F27FFE23C0D81F99D4AA76A5 /* ReceiverStore.swift in Sources */,
+				FAA584C817325411BD1EBE33 /* SettingsMenu.swift in Sources */,
 				D880E704F0B5B2190432A341 /* Updater.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

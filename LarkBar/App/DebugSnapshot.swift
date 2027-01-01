@@ -2,7 +2,7 @@
 import AppKit
 import SwiftUI
 
-/// Debug builds only: `LarkBar --snapshot /path/out.png [--expanded]` renders the menu window to a
+/// Debug builds only: `LarkBar --snapshot /path/out.png` renders the menu window to a
 /// PNG once the receiver has been read, then quits. Used to check layout without clicking the menu.
 @MainActor
 enum DebugSnapshot {
@@ -10,7 +10,6 @@ enum DebugSnapshot {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: "--snapshot"), index + 1 < arguments.count else { return }
         let output = URL(fileURLWithPath: arguments[index + 1])
-        UserDefaults.standard.set(arguments.contains("--expanded"), forKey: "showReceiverSettings")
 
         Task { @MainActor in
             store.isMenuOpen = true
@@ -20,7 +19,8 @@ enum DebugSnapshot {
                 let stereo = arguments[fake + 1] == "stereo"
                 store.debugShowFakeReceiver(channelMode: stereo ? .stereo : .mono, micsOn: Int(arguments[fake + 2]) ?? 1)
                 store.meter.debugSetLevels([0.72, 0.35])
-                UserDefaults.standard.set(true, forKey: "showVoiceLevels")
+                // Registered, not set, so the app's real preferences stay as they were.
+                UserDefaults.standard.register(defaults: [InputLevelMeter.storageKey: !arguments.contains("--no-levels")])
                 try? await Task.sleep(for: .milliseconds(300))
                 // Also render the menu bar label in each battery style next to the snapshot.
                 for style in MenuBarStyle.allCases {

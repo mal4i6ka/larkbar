@@ -156,6 +156,9 @@ final class ReceiverStore {
         let result = await Task.detached(priority: .utility) { () -> Result<ReceiverStatus, Error> in
             Result { try hid.status(of: device) }
         }.value
+        #if DEBUG
+        if debugFrozen { return }
+        #endif
         // A change may have started while the read was in flight; its optimistic state wins.
         guard pendingChanges == 0 else { return }
 

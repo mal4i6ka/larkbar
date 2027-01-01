@@ -4,7 +4,7 @@ A small macOS menu bar app for **Hollyland Lark** wireless mics. Plug the Lark U
 Mac and LarkBar shows each mic's battery and voice level, and lets you change the receiver's
 settings without your phone or the LarkSound app.
 
-<img src="docs/screenshot-dark.png" width="340" alt="LarkBar menu with mic batteries, sound and receiver settings">
+<img src="docs/screenshot-dark.png" width="280" alt="LarkBar menu with mic batteries, voice levels and sound settings">
 
 - Detects which Hollyland receiver is plugged in, and notices when you plug it in or pull it out.
 - Battery level and on/off state for every mic.
@@ -13,7 +13,9 @@ settings without your phone or the LarkSound app.
 - A mute button for each mic.
 - Gain, noise cancelling, EQ, reverb, and mono/stereo. These are receiver settings shared by
   all mics; the Lark doesn't support different sound settings per mic.
-- Receiver settings: auto power off, signal mode, status light, performance mode, identify, restart.
+- Receiver settings, behind the gear: auto power off, signal mode, status light, performance mode,
+  identify, restart.
+- Trackpad feedback as you change a setting.
 - Only shows the controls your receiver supports.
 - Menu bar only: no Dock icon, no windows. Choose what the menu bar shows: just the icon, each
   mic's battery percentage, or a small battery bar per mic. Optional Open at Login.
@@ -23,7 +25,7 @@ while it runs. It makes no network requests.
 
 ### Voice levels and microphone permission
 
-Voice levels are off until you click **Show Voice Levels**. macOS then asks for microphone
+Voice levels are off until you choose **Voice Levels** in the gear menu. macOS then asks for microphone
 permission, because the levels are measured from the receiver's audio input. LarkBar only
 measures loudness, only while its menu is open, and never records or sends audio anywhere.
 
@@ -50,7 +52,7 @@ If you own one, [open an issue](https://github.com/rajatkapoor/larkbar/issues/ne
 Requires macOS 14 Sonoma or later, on Apple silicon or Intel.
 
 LarkBar checks for updates once a day and asks before installing one. You can also choose
-**Check for Updates…** in its menu. (Versions before 0.0.3 can't update themselves: download 0.0.3
+**Check for Updates…** in the gear menu. (Versions before 0.0.3 can't update themselves: download 0.0.3
 once by hand.)
 
 **If macOS says it can't verify LarkBar**, the build you downloaded isn't notarized by Apple yet

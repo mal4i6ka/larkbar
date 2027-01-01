@@ -14,9 +14,9 @@ enum MenuBarStyle: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .icon: return "Icon"
-        case .battery: return "Battery"
-        case .bars: return "Bars"
+        case .icon: return "Icon Only"
+        case .battery: return "Battery Percentage"
+        case .bars: return "Battery Bars"
         }
     }
 }
