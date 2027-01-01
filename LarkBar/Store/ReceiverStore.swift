@@ -30,7 +30,7 @@ final class ReceiverStore {
     /// Polls quickly while the menu is open so mics powering on or off show up promptly.
     var isMenuOpen = false {
         didSet {
-            guard isMenuOpen else { return }
+            guard isMenuOpen, !oldValue else { return }
             meter.refreshAccess()
             Task { await refresh() }
         }

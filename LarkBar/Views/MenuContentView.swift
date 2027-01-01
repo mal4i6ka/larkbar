@@ -31,8 +31,7 @@ struct MenuContentView: View {
         }
         .padding(14)
         .frame(width: 280)
-        .onAppear { store.isMenuOpen = true }
-        .onDisappear { store.isMenuOpen = false }
+        .background(WindowVisibility { store.isMenuOpen = $0 })
     }
 }
 
